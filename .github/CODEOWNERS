@@ -1,0 +1,5 @@
+# The trigger registry decides what the first word of a command means for every user. Changes need the
+# maintainer's review (with "Require review from Code Owners" on in the branch protection of main).
+/triggers.toml      @Hexagon
+/scripts/           @Hexagon
+/.github/           @Hexagon

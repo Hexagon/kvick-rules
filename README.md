@@ -1,24 +1,41 @@
 # kvick-rules
 
-Delade regelpaket för [Kvick](https://github.com/Hexagon/kvick). Varje fil i
-`packs/` är en TOML-fil som kan importeras i appen.
+The default rules of [Kvick](https://github.com/Hexagon/kvick): the packs the app ships with, and the registry of
+**default triggers**, the first word of a command (`gh`, `npm`, `t` …).
 
-**Status:** utkast. Syntaxen är inte låst än, och den gäller enligt
-[kvick/docs/plan/04-rules.md](https://github.com/Hexagon/kvick/blob/main/docs/plan/04-rules.md).
-
-| Paket | Innehåll |
+| File | |
 |---|---|
-| [packs/github.toml](packs/github.toml) | `gh <repo>`, issues, PR, actions |
-| [packs/dev-docs.toml](packs/dev-docs.toml) | npm, jsr, MDN, crates |
-| [packs/everyday.toml](packs/everyday.toml) | Timer, karta, Wikipedia |
+| [triggers.toml](triggers.toml) | The registry. **Append only**: a trigger, once registered, keeps its pack and meaning for good. |
+| [packs/github.toml](packs/github.toml) | `gh <repo>`, `gh <repo> #42`, `pr`, `issues`, `actions` |
+| [packs/dev-docs.toml](packs/dev-docs.toml) | `npm`, `jsr`, `crate`, `mdn` |
+| [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `map`, `wp`, `yt` |
 
-Paketen visas i galleriet på webbplatsen ([kvick-site](https://github.com/Hexagon/kvick-site)).
+The syntax is defined by the engine in Hexagon/kvick (see
+[04-rules.md](https://github.com/Hexagon/kvick/blob/main/docs/plan/04-rules.md)).
 
-## Bidra
+## Default triggers and your own
 
-En pull request per paket eller ändring. Varje regel ska ha `description`
-och minst ett exempel i `examples`.
+- The triggers in `triggers.toml` mean the same thing in every copy of Kvick and in every version. They are never
+  removed, moved to another pack or given another meaning; one can only be retired (`retired = true`), and it then
+  stays reserved.
+- On a device, the user's own `rules.toml` can define any trigger, including one of these: a trigger defined there
+  replaces the default rules for that trigger on that device only.
 
-## Licens
+## Checks
 
-CC0-1.0 (förslag). Regler ska kunna kopieras fritt.
+```sh
+python3 scripts/check.py               # packs and triggers.toml agree
+python3 scripts/check.py --base main   # and the registry is append only
+```
+
+CI also runs every example of every pack against the engine in Hexagon/kvick, with `github_owner = "hexagon"` set
+as a user would. Changes to `triggers.toml` need the maintainer's review (CODEOWNERS).
+
+## Contributing
+
+One pull request per pack or change. A new trigger is registered in `triggers.toml` in the same pull request as the
+rules that use it. Every rule has a `description` and at least one example.
+
+## License
+
+CC0-1.0 (proposed): rules can be copied freely.

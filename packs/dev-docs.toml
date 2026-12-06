@@ -1,32 +1,32 @@
 [pack]
 name = "dev-docs"
-description = "Paketregister och dokumentation."
+description = "Package registries and documentation."
 tags = ["dev"]
 
 [[rule]]
 trigger = "npm"
 args = "pkg"
 open = "https://www.npmjs.com/package/{pkg}"
-description = "Paket på npm"
+description = "Package on npm"
 examples = [{ input = "npm croner", open = "https://www.npmjs.com/package/croner" }]
 
 [[rule]]
 trigger = "jsr"
 pattern = "{scope} {pkg}"
 open = "https://jsr.io/@{scope}/{pkg}"
-description = "Paket på JSR"
+description = "Package on JSR"
 examples = [{ input = "jsr hexagon croner", open = "https://jsr.io/@hexagon/croner" }]
 
 [[rule]]
 trigger = "crate"
 args = "name"
 open = "https://crates.io/crates/{name}"
-description = "Crate på crates.io"
+description = "Crate on crates.io"
 examples = [{ input = "crate ombryt", open = "https://crates.io/crates/ombryt" }]
 
 [[rule]]
 trigger = "mdn"
 args = "q..."
 open = "https://developer.mozilla.org/search?q={q|join:+}"
-description = "Sök i MDN"
+description = "Search MDN"
 examples = [{ input = "mdn array flat", open = "https://developer.mozilla.org/search?q=array+flat" }]

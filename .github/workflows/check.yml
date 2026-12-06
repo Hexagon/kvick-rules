@@ -1,0 +1,47 @@
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Packs and triggers.toml agree; the registry is append only
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          if git cat-file -e "$base^{commit}" 2>/dev/null; then
+            python3 scripts/check.py --base "$base"
+          else
+            python3 scripts/check.py
+          fi
+
+  examples:
+    # Every example in every pack, run by the rule engine in Hexagon/kvick.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Hexagon/kvick
+          path: _kvick
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run the examples
+        working-directory: _kvick
+        env:
+          KVICK_RULES_DIR: ${{ github.workspace }}/packs
+        run: ./gradlew :core:jvmTest --tests '*ExamplesTest*'
