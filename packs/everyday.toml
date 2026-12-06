@@ -1,0 +1,25 @@
+[pack]
+name = "everyday"
+description = "Vardagsåtgärder: timer, karta, uppslag."
+tags = ["everyday"]
+
+[[rule]]
+trigger = "t"
+pattern = "{duration}"
+action = "timer"
+description = "Starta en timer"
+examples = [{ input = "t 10m", action = "timer", seconds = 600 }]
+
+[[rule]]
+trigger = "karta"
+args = "q..."
+open = "geo:0,0?q={q|join:+}"
+description = "Sök i kartappen"
+examples = [{ input = "karta ica maxi", open = "geo:0,0?q=ica+maxi" }]
+
+[[rule]]
+trigger = "wp"
+args = "q..."
+open = "https://sv.wikipedia.org/w/index.php?search={q|join:+}"
+description = "Sök på svenska Wikipedia"
+examples = [{ input = "wp ombrytning", open = "https://sv.wikipedia.org/w/index.php?search=ombrytning" }]

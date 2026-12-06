@@ -1,0 +1,43 @@
+# GitHub. Kräver resolve = "github_repo" (repo-index + fuzzy i appen).
+[pack]
+name = "github"
+description = "Snabbt till GitHub-repon, issues, PR:er och actions."
+tags = ["dev", "github"]
+
+[defaults]
+github_owner = "hexagon"   # ändras av användaren vid import
+
+[[rule]]
+trigger = "gh"
+args = "repo..."
+resolve = "github_repo"
+open = "https://github.com/{repo}"
+description = "Öppna ett repo"
+examples = [
+  { input = "gh croner", open = "https://github.com/hexagon/croner" },
+  { input = "gh croner py", open = "https://github.com/hexagon/croner-py" },
+]
+
+[[rule]]
+trigger = "gh"
+pattern = "{repo...} #{n:int}"
+resolve = "github_repo"
+open = "https://github.com/{repo}/issues/{n}"
+description = "Öppna en issue eller PR via nummer"
+examples = [{ input = "gh croner #42", open = "https://github.com/hexagon/croner/issues/42" }]
+
+[[rule]]
+trigger = "gh"
+pattern = "{repo...} pr"
+resolve = "github_repo"
+open = "https://github.com/{repo}/pulls"
+description = "Öppna PR-listan"
+examples = [{ input = "gh croner pr", open = "https://github.com/hexagon/croner/pulls" }]
+
+[[rule]]
+trigger = "gh"
+pattern = "{repo...} actions"
+resolve = "github_repo"
+open = "https://github.com/{repo}/actions"
+description = "Öppna CI-körningar"
+examples = [{ input = "gh ombryt actions", open = "https://github.com/hexagon/ombryt/actions" }]
