@@ -32,6 +32,7 @@ for name, t in registry.items():
 
 # 2. Every trigger used in a pack is registered to that pack, and is not retired.
 packs = {}
+setting_keys = {}
 for path in sorted((ROOT / "packs").glob("*.toml")):
     data = tomllib.loads(path.read_text())
     pack = data.get("pack", {}).get("name")
@@ -51,6 +52,13 @@ for path in sorted((ROOT / "packs").glob("*.toml")):
             errors.append(f"{path.name}: a '{trig}' rule has no description")
         if not rule.get("examples"):
             errors.append(f"{path.name}: a '{trig}' rule has no examples")
+    for st in data.get("setting", []):
+        key = st.get("key", "")
+        if key in setting_keys:
+            errors.append(f"{path.name}: setting '{key}' is already in packs/{setting_keys[key]}.toml")
+        setting_keys[key] = path.stem
+        if not st.get("title"):
+            errors.append(f"{path.name}: setting '{key}' has no title")
     if "alias" in data:
         errors.append(f"{path.name}: packs have no aliases; aliases are the user's")
 

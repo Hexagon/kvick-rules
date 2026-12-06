@@ -22,6 +22,9 @@ Det här repot innehåller standardreglerna för Kvick och registret över stand
   Behövs ett nytt fält, ändra det i kvick först.
 - Varje regel ska ha `description` och `examples`. Exemplen körs mot motorn med `github_owner = "hexagon"`.
   Kör dem lokalt med `KVICK_RULES_DIR=$PWD/packs ./gradlew :core:jvmTest` i kvick.
+- Det användaren kan ställa in för ett paket deklareras som `[[setting]]` (nyckel, titel, beskrivning, typ `text`,
+  `list` eller `choice`, standardvärde). Appen visar dem under paketet i inställningarna. Nycklarna är unika över
+  alla paket och ändrar aldrig betydelse, eftersom användarnas värden sparas under dem.
 - Paket har inga `[alias]`, eftersom alias tillhör användaren. `[defaults]` får bara ha generella värden, som
   `wikipedia_lang = "en"`, och aldrig personliga.
 - Använd bara publika, stabila URL:er. Inga spårningsparametrar.

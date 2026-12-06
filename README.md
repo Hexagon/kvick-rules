@@ -19,6 +19,24 @@ The syntax is defined by the engine in Hexagon/kvick (see
 
 A trigger alone (`npm`, `x`, `yt` …) opens the site itself.
 
+## Settings
+
+A pack declares what the user can set, and the app shows it under the pack (like extension preferences in Raycast
+or workflow configuration in Alfred):
+
+```toml
+[[setting]]
+key = "github_owner"            # used in open as {github_owner}; unique across packs, never renamed
+title = "Your GitHub user or organization"
+description = "gh croner opens <this>/croner."
+type = "text"                   # text | list (comma separated) | choice (with options = [...])
+default = ""                    # used until the user sets a value
+placeholder = "hexagon"
+required = true                 # until set, the pack's triggers offer a row that opens this setting
+```
+
+Users can also turn a pack off on their phone; its triggers stay reserved.
+
 ## Default triggers and your own
 
 - The triggers in `triggers.toml` mean the same thing in every copy of Kvick and in every version. They are never
