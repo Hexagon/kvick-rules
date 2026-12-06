@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A command only you need
+    url: https://kvick.56k.guru/rules/
+    about: Add it to your own rules.toml in the app; no issue needed.
+  - name: A bug in the app, or a feature
+    url: https://github.com/Hexagon/kvick/issues
+    about: The app and the rule syntax are in Hexagon/kvick.

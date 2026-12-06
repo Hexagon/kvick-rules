@@ -1,0 +1,29 @@
+name: A command is wrong
+description: A default command opens the wrong page, or no longer works.
+title: "Fix: "
+labels: [command-fix]
+body:
+  - type: input
+    id: input
+    attributes:
+      label: What you typed
+      placeholder: npm croner
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What it opened
+      placeholder: https://www.npmjs.com/package/croner
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What it should open
+      description: Leave empty if the page is gone and you do not know the new one.
+  - type: textarea
+    id: more
+    attributes:
+      label: More
+      description: Anything else, such as when it changed.

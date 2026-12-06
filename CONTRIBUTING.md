@@ -6,12 +6,20 @@ This repository holds Kvick's default commands. The full guide, for all three Kv
 
 | You want to | Go to |
 |---|---|
+| Suggest a command that opens a link, without git | A [*Suggest a command*](https://github.com/Hexagon/kvick-rules/issues/new?template=command.yml) issue |
 | Add or fix a default command, or a pack | This repository: a pull request against `main` |
 | A command only you need | Your own `rules.toml` in the app: no pull request needed |
 | A new field or placeholder in the rule syntax | [kvick](https://github.com/Hexagon/kvick) first, where the engine is |
 | Report a bug in the app, or suggest a feature | [kvick issues](https://github.com/Hexagon/kvick/issues) |
 
-## How
+## Suggest a command (an issue)
+
+Fill in the [*Suggest a command*](https://github.com/Hexagon/kvick-rules/issues/new?template=command.yml) form. A bot
+checks it, runs the examples against the engine and replies with the rule as TOML; edit the issue until it passes.
+If the maintainer adds the `accepted` label, the bot opens the pull request. See
+[kvick.56k.guru/contributing/rules](https://kvick.56k.guru/contributing/rules/#suggest-a-command-without-git).
+
+## How (a pull request)
 
 1. Add your rules to the pack they belong in, or a new `packs/<name>.toml` with a `[pack]` table.
 2. Every rule has a `description` and at least one example. Examples are tests: CI checks that each one opens

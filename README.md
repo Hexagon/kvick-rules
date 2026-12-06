@@ -57,6 +57,9 @@ as a user would. Changes to `triggers.toml` need the maintainer's review (CODEOW
 
 ## Contributing
 
+Suggest a command with the [*Suggest a command*](https://github.com/Hexagon/kvick-rules/issues/new?template=command.yml)
+issue form: a bot checks it and, once the maintainer accepts it, opens the pull request
+(`.github/workflows/command-request.yml`, `scripts/issue_rule.py`). Or open a pull request yourself:
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [kvick.56k.guru/contributing](https://kvick.56k.guru/contributing/rules/).
 One pull request per pack or change; a new trigger is registered in `triggers.toml` in the same pull request.
 
