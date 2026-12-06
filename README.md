@@ -8,7 +8,7 @@ The default rules of [Kvick](https://github.com/Hexagon/kvick): the packs the ap
 | [triggers.toml](triggers.toml) | The registry. **Append only**: a trigger, once registered, keeps its pack and meaning for good. |
 | [packs/github.toml](packs/github.toml) | `gh <repo>`, `gh <repo> #42`, `pr`, `issues`, `actions`; your own pages: `gh feed`, `notifications`, `settings`, `pulls`, `issues`, `stars`, `new` |
 | [packs/dev-docs.toml](packs/dev-docs.toml) | `npm`, `jsr`, `crate`, `mdn` |
-| [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `map`, `wp` and `w` (Wikipedia), `yt` |
+| [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `a` (alarm), `map`, `wp` and `w` (Wikipedia), `yt` |
 | [packs/media.toml](packs/media.toml) | `sp` (Spotify), `imdb` |
 | [packs/phone.toml](packs/phone.toml) | `s` (settings): `s hotspot`, `s bt`, `s juicessh` (app info) |
 | [packs/social.toml](packs/social.toml) | `ig` (Instagram), `x`: profiles, in the app when installed |
