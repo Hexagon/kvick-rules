@@ -1,0 +1,107 @@
+name: Suggest a command
+description: A new default command that opens a link, such as `npm <package>`. No git needed.
+title: "Command: "
+labels: [command-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A default command works for every Kvick user, so it should be one many people would use. A command only you
+        need goes in your own `rules.toml` in the app ([syntax](https://kvick.56k.guru/rules/)).
+
+        When you submit, a bot checks the answers and replies with the rule as TOML. Edit the issue to fix what it
+        points out. When the maintainer adds the `accepted` label, the bot opens a pull request with the rule.
+  - type: input
+    id: trigger
+    attributes:
+      label: Trigger
+      description: The first word of the command. Short, lowercase, one that many people would expect. See the [default triggers](https://kvick.56k.guru/rules/defaults/) for what is taken; adding to a trigger of the same pack is fine.
+      placeholder: pypi
+    validations:
+      required: true
+  - type: dropdown
+    id: pack
+    attributes:
+      label: Pack
+      description: Where it belongs. A trigger stays in its pack for good.
+      options:
+        - ai
+        - dev-docs
+        - everyday
+        - github
+        - media
+        - phone
+        - social
+        - A new pack
+    validations:
+      required: true
+  - type: input
+    id: new-pack-name
+    attributes:
+      label: New pack name
+      description: Only for a new pack. Lowercase, with `-` between words.
+      placeholder: python
+  - type: input
+    id: new-pack-description
+    attributes:
+      label: New pack description
+      description: Only for a new pack. One sentence.
+      placeholder: Python packages and documentation.
+  - type: input
+    id: pattern
+    attributes:
+      label: Pattern
+      description: |
+        What comes after the trigger, with placeholders in braces: `{pkg}` for one word, `{q...}` for the rest of
+        the words, `{n:int}` for a number. Plain words must be typed as they are (`{repo...} pr`). Empty: the
+        trigger alone.
+      placeholder: "{pkg}"
+  - type: input
+    id: link
+    attributes:
+      label: Link
+      description: |
+        What it opens: one public `https://` link, with the placeholders from the pattern. `{q|join:+}` joins the
+        words with `+` (for searches); by default they are joined with `-`. No tracking parameters.
+      placeholder: https://pypi.org/project/{pkg}/
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: What it does
+      description: One short line, shown in the app.
+      placeholder: Package on PyPI
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: One per line, `input -> link`. They become tests that must pass.
+      placeholder: |
+        pypi requests -> https://pypi.org/project/requests/
+    validations:
+      required: true
+  - type: input
+    id: meaning
+    attributes:
+      label: Meaning
+      description: Only for a new trigger. What it means, for the registry (`triggers.toml`). Empty uses *What it does*.
+      placeholder: A package on PyPI
+  - type: textarea
+    id: why
+    attributes:
+      label: Who would use it
+      description: Why this belongs in the defaults rather than in your own rules.
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Checks
+      options:
+        - label: The link is public and stable, without tracking parameters.
+          required: true
+        - label: My contribution may be published under the MIT license, like the rest of kvick-rules.
+          required: true

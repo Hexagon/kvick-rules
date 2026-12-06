@@ -28,5 +28,9 @@ Det här repot innehåller standardreglerna för Kvick och registret över stand
 - Paket har inga `[alias]`, eftersom alias tillhör användaren. `[defaults]` får bara ha generella värden, som
   `wikipedia_lang = "en"`, och aldrig personliga.
 - Använd bara publika, stabila URL:er. Inga spårningsparametrar.
+- **Regelförslag via issues:** formuläret `.github/ISSUE_TEMPLATE/command.yml` läses av `scripts/issue_rule.py`
+  (`draft`, `apply`, `failures`) i `.github/workflows/command-request.yml`. Ändras syntaxen eller paketfälten,
+  ändra formuläret och skriptet i samma pass. Formulärets paketlista ska ha alla paket (`check.py` kontrollerar).
+  Issue-texten är opålitlig: den får bara nå skriptet via en miljövariabel.
 - Lägger du till, byter namn på eller tar bort ett paket, uppdatera README här och paketlistan i
   `kvick-site/src/rules/index.md`. Kör sedan `scripts/sync-rules.sh` i kvick.

@@ -70,7 +70,15 @@ for name, t in registry.items():
     if not used:
         errors.append(f"triggers.toml: '{name}' is not used in packs/{t.get('pack')}.toml (retire it instead)")
 
-# 4. Append only: compared with the base branch, nothing is removed or changed, only `retired = true` added.
+# 4. The "Suggest a command" issue form offers every pack.
+form = ROOT / ".github" / "ISSUE_TEMPLATE" / "command.yml"
+if form.exists():
+    text = form.read_text()
+    for name in packs:
+        if f"        - {name}\n" not in text:
+            errors.append(f"{form.name}: the Pack dropdown does not list '{name}'")
+
+# 5. Append only: compared with the base branch, nothing is removed or changed, only `retired = true` added.
 if "--base" in sys.argv:
     base = sys.argv[sys.argv.index("--base") + 1]
     old_text = subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:triggers.toml"],

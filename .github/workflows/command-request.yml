@@ -1,0 +1,159 @@
+# "Suggest a command" issues (.github/ISSUE_TEMPLATE/command.yml):
+#   opened or edited  → the bot checks the answers, runs the examples against the engine, and replies with the rule
+#   label "accepted"  → the bot writes the rule into the pack, checks again and opens a pull request
+# Only people with triage access can add labels, so only the maintainer can start the second step.
+# The issue's text is untrusted: it reaches scripts/issue_rule.py only through an environment variable, never
+# through ${{ }} in a script.
+name: command-request
+on:
+  issues:
+    types: [opened, edited, labeled]
+
+concurrency:
+  group: command-request-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: >-
+      github.event.action != 'labeled' && github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'command-request') &&
+      !contains(github.event.issue.labels.*.name, 'accepted')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the answers
+        id: rule
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          ok=false
+          if python3 scripts/issue_rule.py draft > comment.md && python3 scripts/issue_rule.py apply > /dev/null; then
+            if python3 scripts/check.py > check.txt 2>&1; then ok=true; rm check.txt; fi
+          fi
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.rule.outputs.ok == 'true'
+        with:
+          repository: Hexagon/kvick
+          path: _kvick
+      - uses: actions/setup-java@v4
+        if: steps.rule.outputs.ok == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.rule.outputs.ok == 'true'
+      - name: Run the examples
+        id: examples
+        if: steps.rule.outputs.ok == 'true'
+        working-directory: _kvick
+        env:
+          KVICK_RULES_DIR: ${{ github.workspace }}/packs
+        run: |
+          if ./gradlew -q :core:jvmTest --tests '*ExamplesTest*' > ../examples.txt 2>&1; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Reply
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          RULE_OK: ${{ steps.rule.outputs.ok }}
+          EXAMPLES_OK: ${{ steps.examples.outputs.ok }}
+        run: |
+          if [ -s check.txt ]; then
+            { echo "**The packs check failed:**"; echo; echo '```'; cat check.txt; echo '```'; } >> comment.md
+          fi
+          if [ "$EXAMPLES_OK" = "true" ]; then
+            echo "✓ The examples pass in the engine." >> comment.md
+          elif [ "$EXAMPLES_OK" = "false" ]; then
+            { echo "**The examples fail in the engine:**"; echo; echo '```';
+              python3 scripts/issue_rule.py failures _kvick/core/build/test-results/jvmTest || tail -20 examples.txt
+              echo '```'; } >> comment.md
+          fi
+          id=$(gh api "repos/$REPO/issues/$N/comments?per_page=100" \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | contains("kvick-command-request")))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@comment.md > /dev/null
+          else
+            gh api "repos/$REPO/issues/$N/comments" -F body=@comment.md > /dev/null
+          fi
+          if [ "$RULE_OK" = "true" ] && [ "$EXAMPLES_OK" = "true" ]; then
+            gh api -X DELETE "repos/$REPO/issues/$N/labels/needs-changes" > /dev/null 2>&1 || true
+          else
+            gh api "repos/$REPO/issues/$N/labels" -f "labels[]=needs-changes" > /dev/null
+          fi
+
+  pull-request:
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'accepted' &&
+      contains(github.event.issue.labels.*.name, 'command-request')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Write the rule
+        id: rule
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          python3 scripts/issue_rule.py apply > applied.txt
+          read -r trigger pack < applied.txt
+          rm applied.txt
+          echo "trigger=$trigger" >> "$GITHUB_OUTPUT"
+          echo "pack=$pack" >> "$GITHUB_OUTPUT"
+          python3 scripts/check.py --base HEAD
+      - uses: actions/checkout@v4
+        with:
+          repository: Hexagon/kvick
+          path: _kvick
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run the examples
+        working-directory: _kvick
+        env:
+          KVICK_RULES_DIR: ${{ github.workspace }}/packs
+        run: ./gradlew :core:jvmTest --tests '*ExamplesTest*'
+      # A pull request opened with this token does not start other workflows, so the checks above (the same as
+      # check.yml's) are what it has been through. Needs "Allow GitHub Actions to create and approve pull
+      # requests" in the repository's settings.
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          TRIGGER: ${{ steps.rule.outputs.trigger }}
+          PACK: ${{ steps.rule.outputs.pack }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          branch="command/$N-$TRIGGER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add packs triggers.toml .github/ISSUE_TEMPLATE/command.yml
+          git commit -m "$PACK: $TRIGGER (#$N)"
+          git push -f origin "$branch"
+          body="Closes #$N. Written from the issue by \`scripts/issue_rule.py\`; \`check.py --base\` and the examples passed in the workflow."
+          if ! git cat-file -e "HEAD~1:packs/$PACK.toml" 2>/dev/null; then
+            body="$body"$'\n\n'"A new pack: before merging, add its tags in \`packs/$PACK.toml\` and a row in README.md, and list it in kvick-site (\`src/rules/index.md\`)."
+          fi
+          url=$(gh api "repos/$REPO/pulls" -f title="$PACK: $TRIGGER" -f head="$branch" -f base="$BASE" -f body="$body" --jq .html_url)
+          gh api "repos/$REPO/issues/$N/comments" -f body="Pull request: $url" > /dev/null
