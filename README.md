@@ -8,13 +8,15 @@ The default rules of [Kvick](https://github.com/Hexagon/kvick): the packs the ap
 | [triggers.toml](triggers.toml) | The registry. **Append only**: a trigger, once registered, keeps its pack and meaning for good. |
 | [packs/github.toml](packs/github.toml) | `gh <repo>`, `gh <repo> #42`, `pr`, `issues`, `actions`; your own pages: `gh feed`, `notifications`, `settings`, `pulls`, `issues`, `stars`, `new` |
 | [packs/dev-docs.toml](packs/dev-docs.toml) | `npm`, `jsr`, `crate`, `mdn` |
-| [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `map`, `wp`, `yt` |
+| [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `map`, `wp` and `w` (Wikipedia), `yt` |
 | [packs/media.toml](packs/media.toml) | `sp` (Spotify), `imdb` |
 | [packs/phone.toml](packs/phone.toml) | `s` (settings): `s hotspot`, `s bt`, `s juicessh` (app info) |
 | [packs/social.toml](packs/social.toml) | `ig` (Instagram), `x`: profiles, in the app when installed |
 
 The syntax is defined by the engine in Hexagon/kvick (see
 [04-rules.md](https://github.com/Hexagon/kvick/blob/main/docs/plan/04-rules.md)).
+
+A trigger alone (`npm`, `x`, `yt` …) opens the site itself.
 
 ## Default triggers and your own
 
