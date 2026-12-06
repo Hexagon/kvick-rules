@@ -9,6 +9,8 @@ The default rules of [Kvick](https://github.com/Hexagon/kvick): the packs the ap
 | [packs/github.toml](packs/github.toml) | `gh <repo>`, `gh <repo> #42`, `pr`, `issues`, `actions` |
 | [packs/dev-docs.toml](packs/dev-docs.toml) | `npm`, `jsr`, `crate`, `mdn` |
 | [packs/everyday.toml](packs/everyday.toml) | `t` (timer), `map`, `wp`, `yt` |
+| [packs/media.toml](packs/media.toml) | `sp` (Spotify), `imdb` |
+| [packs/social.toml](packs/social.toml) | `ig` (Instagram), `x`: profiles, in the app when installed |
 
 The syntax is defined by the engine in Hexagon/kvick (see
 [04-rules.md](https://github.com/Hexagon/kvick/blob/main/docs/plan/04-rules.md)).
