@@ -38,4 +38,4 @@ rules that use it. Every rule has a `description` and at least one example.
 
 ## License
 
-CC0-1.0 (proposed): rules can be copied freely.
+[MIT](LICENSE). The name "Kvick" and its logo are not covered by the license.
