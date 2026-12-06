@@ -57,8 +57,8 @@ as a user would. Changes to `triggers.toml` need the maintainer's review (CODEOW
 
 ## Contributing
 
-One pull request per pack or change. A new trigger is registered in `triggers.toml` in the same pull request as the
-rules that use it. Every rule has a `description` and at least one example.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [kvick.56k.guru/contributing](https://kvick.56k.guru/contributing/rules/).
+One pull request per pack or change; a new trigger is registered in `triggers.toml` in the same pull request.
 
 ## License
 
