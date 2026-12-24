@@ -1,6 +1,7 @@
 # "Suggest a command" issues (.github/ISSUE_TEMPLATE/command.yml):
 #   opened or edited  → the bot checks the answers, runs the examples against the engine, and replies with the rule
-#   label "accepted"  → the bot writes the rule into the pack, checks again and opens a pull request
+#   label "accepted"  → the bot writes the rule into the pack, checks again and opens a pull request.
+#                       If the issue changed after the draft, the bot takes the label off and drafts again instead.
 # Only people with triage access can add labels, so only the maintainer can start the second step.
 # The issue's text is untrusted: it reaches scripts/issue_rule.py only through an environment variable, never
 # through ${{ }} in a script.
@@ -14,12 +15,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  draft:
+  # Is the draft the maintainer accepted made from the issue as it is now?
+  accepted:
     if: >-
-      github.event.action != 'labeled' && github.event.issue.state == 'open' &&
-      contains(github.event.issue.labels.*.name, 'command-request') &&
-      !contains(github.event.issue.labels.*.name, 'accepted')
+      github.event.action == 'labeled' && github.event.label.name == 'accepted' &&
+      contains(github.event.issue.labels.*.name, 'command-request')
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    outputs:
+      current: ${{ steps.compare.outputs.current }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The draft must be made from this text, and be older than the label: an edit just before the label may have
+      # been drafted while this run waited.
+      - name: Compare the issue with the draft
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          marker=$(python3 scripts/issue_rule.py marker)
+          export marker
+          drafted=$(gh api "repos/$REPO/issues/$N/comments?per_page=100" \
+            --jq '[.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.marker)))][0].updated_at // empty')
+          labeled=$(gh api --paginate "repos/$REPO/issues/$N/events?per_page=100" \
+            --jq '.[] | select(.event == "labeled" and .label.name == "accepted") | .created_at' | tail -1)
+          if [ -n "$drafted" ] && [ -n "$labeled" ] && [[ ! "$drafted" > "$labeled" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            gh api -X DELETE "repos/$REPO/issues/$N/labels/accepted" > /dev/null
+            gh api "repos/$REPO/issues/$N/comments" -f body="The issue changed after the draft was written, so no pull request was opened. The draft above is being updated: read it, then add \`accepted\` again." > /dev/null
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  draft:
+    needs: accepted
+    if: >-
+      !cancelled() && github.event.issue.state == 'open' &&
+      contains(github.event.issue.labels.*.name, 'command-request') &&
+      (needs.accepted.outputs.current == 'false' ||
+      (github.event.action != 'labeled' && !contains(github.event.issue.labels.*.name, 'accepted')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       issues: write
@@ -77,7 +122,8 @@ jobs:
             echo "✓ The examples pass in the engine." >> comment.md
           elif [ "$EXAMPLES_OK" = "false" ]; then
             { echo "**The examples fail in the engine:**"; echo; echo '```';
-              python3 scripts/issue_rule.py failures _kvick/core/build/test-results/jvmTest || tail -20 examples.txt
+              # The output repeats the issue's examples: without backticks they cannot end the code block.
+              { python3 scripts/issue_rule.py failures _kvick/core/build/test-results/jvmTest || tail -20 examples.txt; } | tr '`' "'"
               echo '```'; } >> comment.md
           fi
           id=$(gh api "repos/$REPO/issues/$N/comments?per_page=100" \
@@ -94,10 +140,10 @@ jobs:
           fi
 
   pull-request:
-    if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'accepted' &&
-      contains(github.event.issue.labels.*.name, 'command-request')
+    needs: accepted
+    if: needs.accepted.outputs.current == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
       pull-requests: write
