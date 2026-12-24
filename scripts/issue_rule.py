@@ -3,6 +3,7 @@
 
   ISSUE_BODY=... python3 scripts/issue_rule.py draft    # Markdown for the issue: the rule as TOML, and problems
   ISSUE_BODY=... python3 scripts/issue_rule.py apply    # writes the rule into packs/ (and triggers.toml if new)
+  ISSUE_BODY=... python3 scripts/issue_rule.py marker   # the draft's first line, which names the body it was made from
   python3 scripts/issue_rule.py failures <dir>          # the failed examples, from the engine's JUnit results
 
 The body is the issue's text, written by anyone: it is only parsed here, every value is checked against a strict
@@ -10,6 +11,7 @@ pattern, and strings are written as escaped TOML strings. Exits 1 if there are p
 Used by .github/workflows/command-request.yml. Needs Python 3.11+.
 """
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -50,6 +52,19 @@ def plain(text: str) -> str:
     return text.strip("`").strip()
 
 
+def code(text: str) -> str:
+    """The issue's text as inline code in the bot's reply. A backtick or a blank line in it would end the code, and
+    let the rest through as Markdown (mentions, links)."""
+    text = " ".join(text.replace("`", "'").split())
+    return f"`{text[:200] or '(empty)'}`"
+
+
+def marker(body: str) -> str:
+    """The first line of the bot's draft: finds the comment again, and tells whether the issue changed since."""
+    digest = hashlib.sha256(body.encode("utf-8", "surrogateescape")).hexdigest()
+    return f"<!-- kvick-command-request sha256:{digest} -->"
+
+
 def toml_str(s: str) -> str:
     # A JSON string is a valid TOML basic string (\", \\, \n, \uXXXX).
     return json.dumps(s, ensure_ascii=False)
@@ -62,7 +77,7 @@ def build(body: str):
 
     trigger = plain(f.get("Trigger", "")).lower()
     if not TRIGGER.match(trigger):
-        problems.append(f"The trigger `{trigger or '(empty)'}` must be one short word: lowercase letters and digits, starting with a letter, at most 12.")
+        problems.append(f"The trigger {code(trigger)} must be one short word: lowercase letters and digits, starting with a letter, at most 12.")
     if trigger in BUILT_IN:
         problems.append(f"`{trigger}` is one of the app's own words.")
 
@@ -77,8 +92,9 @@ def build(body: str):
             problems.append(f"There is already a pack `{pack}`: choose it in *Pack* instead.")
         if not pack_description:
             problems.append("A new pack needs a description.")
-    elif not (ROOT / "packs" / f"{pack}.toml").exists():
-        problems.append(f"Unknown pack `{pack}`.")
+    elif pack not in {p.stem for p in (ROOT / "packs").glob("*.toml")}:
+        # Compared with the files' names, never used as a path: `../triggers` is not a pack.
+        problems.append(f"Unknown pack {code(pack)}.")
 
     registered = registry.get(trigger)
     if registered:
@@ -113,13 +129,13 @@ def build(body: str):
             continue
         m = re.match(r"^(.+?)\s*(?:->|→)\s*(\S+)$", line)
         if not m:
-            problems.append(f"An example is not `input -> link`: `{line}`")
+            problems.append(f"An example is not `input -> link`: {code(line)}")
             continue
         given, opens = m.group(1).strip(), m.group(2)
         if given.split()[0].lower() != trigger:
-            problems.append(f"The example `{given}` does not start with `{trigger}`.")
+            problems.append(f"The example {code(given)} does not start with {code(trigger)}.")
         if not URL.match(opens):
-            problems.append(f"The example `{given}` must open one `https://` URL.")
+            problems.append(f"The example {code(given)} must open one `https://` URL.")
         examples.append((given, opens))
     if not examples:
         problems.append("Give at least one example, as `input -> link`.")
@@ -157,8 +173,8 @@ def build(body: str):
     }
 
 
-def draft(r) -> str:
-    out = ["<!-- kvick-command-request -->"]
+def draft(r, body: str) -> str:
+    out = [marker(body)]
     if r["problems"]:
         out += ["**Not ready yet.** Edit the issue to fix this, and this comment is updated:", ""]
         out += [f"- {p}" for p in r["problems"]]
@@ -203,9 +219,13 @@ if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "draft"
     if mode == "failures":
         sys.exit(failures(sys.argv[2]))
-    result = build(os.environ.get("ISSUE_BODY", ""))
+    issue_body = os.environ.get("ISSUE_BODY", "")
+    if mode == "marker":
+        print(marker(issue_body))
+        sys.exit(0)
+    result = build(issue_body)
     if mode == "draft":
-        print(draft(result))
+        print(draft(result, issue_body))
     elif mode == "apply" and not result["problems"]:
         apply(result)
         print(f"{result['trigger']} {result['pack']}")
